@@ -26,6 +26,7 @@ button{font-size:16px;padding:.5em 1em;margin-top:.8em}
   <label for="refresh">Refresh token for the home bridge</label>
   <textarea id="refresh" rows="4" readonly></textarea>
   <button id="copy" type="button">Copy</button>
+  <p id="scopes"></p>
 </div>
 <p><small>Everything happens in this browser. The code from Tesla and your client secret go only to Tesla's own token service; nothing is stored. The bridge uses the refresh token once and Tesla then replaces it, so this copy stops working within a day.</small></p>
 <script>
@@ -35,7 +36,7 @@ const q = new URLSearchParams(location.search);
 const code = q.get('code');
 const $ = id => document.getElementById(id);
 const AUTHORIZE = 'https://auth.tesla.com/oauth2/v3/authorize?' + new URLSearchParams({response_type: 'code', client_id: CLIENT_ID,
-  redirect_uri: REDIRECT, scope: 'openid offline_access vehicle_device_data', state: 'lakhome-cars', locale: 'en-US'});
+  redirect_uri: REDIRECT, scope: 'openid offline_access vehicle_device_data energy_device_data', state: 'lakhome-cars', locale: 'en-US'});
 const again = () => { const a = document.createElement('a'); a.href = AUTHORIZE; a.textContent = 'Sign in to Tesla'; a.style.cssText = 'display:inline-block;margin-top:.8em;font-size:18px'; $('msg').after(a); };
 const say = (t, cls) => { $('msg').textContent = t; $('msg').className = cls || ''; };
 if (code) {
@@ -58,6 +59,9 @@ if (code) {
         return;
       }
       $('refresh').value = j.refresh_token;
+      let granted = '';
+      try { const p = JSON.parse(atob(j.access_token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/'))); granted = [].concat(p.scp || p.scope || []).join(' '); } catch (e) {}
+      $('scopes').textContent = granted ? 'Tesla granted: ' + granted : '';
       $('form').hidden = true; $('done').hidden = false;
       history.replaceState(null, '', REDIRECT);
       say('Done. Leave this tab open; Claude picks the token up from here.', 'ok');
@@ -73,7 +77,7 @@ if (code) {
   say('Tesla said: ' + q.get('error') + (q.get('error_description') ? ' (' + q.get('error_description') + ')' : '') + '. Try again.', 'err');
   again();
 } else {
-  say('Connect the cars to the home bridge (read-only: charge state and battery, no location, no commands).');
+  say('Connect the cars to the home bridge (read-only: car charge state and battery, Powerwall and grid status; no location, no commands).');
   again();
 }
 </script>
