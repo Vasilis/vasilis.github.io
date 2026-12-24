@@ -36,7 +36,7 @@ const q = new URLSearchParams(location.search);
 const code = q.get('code');
 const $ = id => document.getElementById(id);
 const AUTHORIZE = 'https://auth.tesla.com/oauth2/v3/authorize?' + new URLSearchParams({response_type: 'code', client_id: CLIENT_ID,
-  redirect_uri: REDIRECT, scope: 'openid offline_access vehicle_device_data energy_device_data', state: 'lakhome-cars', locale: 'en-US'});
+  redirect_uri: REDIRECT, scope: 'openid offline_access vehicle_device_data energy_device_data', state: 'lakhome-cars', locale: 'en-US', prompt_missing_scopes: 'true', require_requested_scopes: 'true'});
 const again = () => { const a = document.createElement('a'); a.href = AUTHORIZE; a.textContent = 'Sign in to Tesla'; a.style.cssText = 'display:inline-block;margin-top:.8em;font-size:18px'; $('msg').after(a); };
 const say = (t, cls) => { $('msg').textContent = t; $('msg').className = cls || ''; };
 if (code) {
